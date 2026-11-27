@@ -9,6 +9,8 @@
  */
 #include "IkaAgent.h"
 
+#include <cmath>
+
 void IkaAgent::init(osi3::BaseMoving &host) {
 
   // host values
@@ -124,7 +126,7 @@ void IkaAgent::init(osi3::BaseMoving &host) {
 int IkaAgent::step(double time, double step_size, osi3::SensorView &sensor_view,
                    osi3::TrafficCommand &traffic_command,
                    osi3::TrafficUpdate &traffic_update,
-                   setlevel4to5::DynamicsRequest &dynamic_request) {
+                   osi3::MotionRequest &motion_request) {
   uint64_t id = sensor_view.host_vehicle_id().value();
 
   // initialize agent
@@ -161,10 +163,8 @@ int IkaAgent::step(double time, double step_size, osi3::SensorView &sensor_view,
   // vehicle model step
   vehicle_.step(step_size);
 
-  // update DynamicsRequest and TrafficUpdate
-  dynamic_request.set_longitudinal_acceleration_target(
-    driver_state_->subconscious.a);
-  dynamic_request.set_curvature_target(driver_state_->subconscious.kappa);
+  // update MotionRequest and TrafficUpdate
+  this->buildMotionRequest(time, step_size, motion_request);
   this->buildTrafficUpdate(traffic_update);
 
   logger.saveOSI(sensor_view, traffic_command);
@@ -189,6 +189,43 @@ int IkaAgent::buildTrafficUpdate(osi3::TrafficUpdate &traffic_update) {
   object->mutable_base()->mutable_orientation()->set_yaw(vehicle_state_->psi);
   object->mutable_base()->mutable_orientation_rate()->set_yaw(
     vehicle_state_->d_psi);
+
+  return 0;
+}
+
+int IkaAgent::buildMotionRequest(double time, double step_size,
+                                 osi3::MotionRequest &motion_request) {
+
+  // The desired state is the state of the internal vehicle model at the end of
+  // the current step. The desired acceleration combines the driver model's
+  // longitudinal acceleration target (a) and the lateral acceleration resulting
+  // from its curvature target (v^2 * kappa), rotated into global coordinates.
+  // Thus: a = acc . (cos psi, sin psi) and kappa = acc . (-sin psi, cos psi) / v^2
+  const double psi = vehicle_state_->psi;
+  const double v = vehicle_state_->v;
+  const double a_long = driver_state_->subconscious.a;
+  const double a_lat = v * v * driver_state_->subconscious.kappa;
+  const double c = std::cos(psi);
+  const double s = std::sin(psi);
+
+  motion_request.set_motion_request_type(
+    osi3::MotionRequest::MOTION_REQUEST_TYPE_DESIRED_STATE);
+
+  osi3::MotionRequest::DesiredState *state =
+    motion_request.mutable_desired_state();
+
+  const double t = time + step_size;
+  state->mutable_timestamp()->set_seconds((int64_t)std::floor(t));
+  state->mutable_timestamp()->set_nanos(
+    (uint32_t)((t - std::floor(t)) * 1000000000.0));
+
+  state->mutable_position()->set_x(vehicle_state_->position.x);
+  state->mutable_position()->set_y(vehicle_state_->position.y);
+  state->mutable_orientation()->set_yaw(psi);
+  state->mutable_velocity()->set_x(v * c);
+  state->mutable_velocity()->set_y(v * s);
+  state->mutable_acceleration()->set_x(a_long * c - a_lat * s);
+  state->mutable_acceleration()->set_y(a_long * s + a_lat * c);
 
   return 0;
 }

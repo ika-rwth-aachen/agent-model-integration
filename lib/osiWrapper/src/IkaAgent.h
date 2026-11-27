@@ -32,7 +32,7 @@ class IkaAgent : public AgentModel {
   int step(double time, double step_size, osi3::SensorView &sensor_view,
            osi3::TrafficCommand &traffic_command,
            osi3::TrafficUpdate &traffic_update,
-           setlevel4to5::DynamicsRequest &dynamic_request);
+           osi3::MotionRequest &motion_request);
 
   // external variables
   double v_init_;
@@ -61,4 +61,6 @@ class IkaAgent : public AgentModel {
 
   void init(osi3::BaseMoving &host);
   int buildTrafficUpdate(osi3::TrafficUpdate &traffic_update);
+  int buildMotionRequest(double time, double step_size,
+                         osi3::MotionRequest &motion_request);
 };

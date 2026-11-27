@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <fmiModelDescription
   fmiVersion="2.0"
-  modelName="ika's driver model as FMU"
-  guid="@FMUGUID@"
-  description="Test OSMP for a simple trajectory follower which provides an TrafficUpdate."
-  author="dbeckerAC"
+  modelName="@FMU_MODEL_NAME@"
+  guid="{@FMUGUID@}"
+  description="@FMU_DESCRIPTION@"
+  author="Institute for Automotive Engineering (ika), RWTH Aachen University"
   version="2.0"
   generationTool="PMSF Manual FMU Framework"
   generationDateAndTime="@FMUTIMESTAMP@"
@@ -81,22 +81,22 @@
         <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPTrafficUpdateOut" role="size" mime-type="application/x-open-simulation-interface; type=TrafficUpdate; version=3.0.0"/></Tool>
       </Annotations>
     </ScalarVariable>
-    <ScalarVariable name="OSMPDynamicsRequestOut.base.lo" valueReference="9" causality="output" variability="discrete" initial="exact">
+    <ScalarVariable name="OSMPMotionRequestOut.base.lo" valueReference="9" causality="output" variability="discrete" initial="exact">
       <Integer start="0"/>
       <Annotations>
-        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPDynamicsRequestOut" role="base.lo" mime-type="application/x-open-simulation-interface; type=DynamicsRequest; version=3.0.0"/></Tool>
+        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPMotionRequestOut" role="base.lo" mime-type="application/x-open-simulation-interface; type=MotionRequest; version=3.7.0"/></Tool>
       </Annotations>
     </ScalarVariable>
-    <ScalarVariable name="OSMPDynamicsRequestOut.base.hi" valueReference="10" causality="output" variability="discrete" initial="exact">
+    <ScalarVariable name="OSMPMotionRequestOut.base.hi" valueReference="10" causality="output" variability="discrete" initial="exact">
       <Integer start="0"/>
       <Annotations>
-        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPDynamicsRequestOut" role="base.hi" mime-type="application/x-open-simulation-interface; type=DynamicsRequest; version=3.0.0"/></Tool>
+        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPMotionRequestOut" role="base.hi" mime-type="application/x-open-simulation-interface; type=MotionRequest; version=3.7.0"/></Tool>
       </Annotations>
     </ScalarVariable>
-    <ScalarVariable name="OSMPDynamicsRequestOut.size" valueReference="11" causality="output" variability="discrete" initial="exact">
+    <ScalarVariable name="OSMPMotionRequestOut.size" valueReference="11" causality="output" variability="discrete" initial="exact">
       <Integer start="0"/>
       <Annotations>
-        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPDynamicsRequestOut" role="size" mime-type="application/x-open-simulation-interface; type=DynamicsRequest; version=3.0.0"/></Tool>
+        <Tool name="net.pmsf.osmp" xmlns:osmp="http://xsd.pmsf.net/OSISensorModelPackaging"><osmp:osmp-binary-variable name="OSMPMotionRequestOut" role="size" mime-type="application/x-open-simulation-interface; type=MotionRequest; version=3.7.0"/></Tool>
       </Annotations>
     </ScalarVariable>
     <ScalarVariable name="OSMPSensorViewInConfigRequest.base.lo" valueReference="12" causality="calculatedParameter" variability="fixed" initial="calculated">

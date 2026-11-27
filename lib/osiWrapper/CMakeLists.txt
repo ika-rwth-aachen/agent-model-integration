@@ -4,8 +4,16 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Build agent model library and set source dir
-add_subdirectory(lib/SimDriver)
-set(SIMDRIVER_SRC lib/SimDriver/src)
+# AGENT_MODEL_SOURCE_DIR may point to any project providing the static library
+# `agent_model` (e.g. ika-rwth-aachen/SimDriver or ika-rwth-aachen/reference-driver-models).
+set(AGENT_MODEL_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/SimDriver" CACHE PATH
+	"Source directory of the agent model library (agent_model)")
+add_subdirectory(${AGENT_MODEL_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/agent_model)
+# Classic SimDriver layout; other model projects export their include
+# directories via the agent_model target
+if(EXISTS "${AGENT_MODEL_SOURCE_DIR}/src")
+	set(SIMDRIVER_SRC ${AGENT_MODEL_SOURCE_DIR}/src)
+endif()
 
 if(WIN32)
 	set(PROTOBUF_CMAKE_GENERATOR "MSYS Makefiles")
@@ -52,9 +60,6 @@ ExternalProject_Add (protobuf_download
 # Download Osi and compile such that it links against the pic-build protobuf
 ExternalProject_Add (osi_submodule
 	DEPENDS             protobuf_download
-	#PREFIX             osi_download
-	#GIT_REPOSITORY     https://gitlab.setlevel.de/deliverables/architecture/open-simulation-interface.git
-	#GIT_TAG            sl45/v3.2.2
 	SOURCE_DIR 			${CMAKE_CURRENT_LIST_DIR}/lib/open-simulation-interface
 	UPDATE_COMMAND      ""
 	INSTALL_COMMAND     make install
@@ -65,6 +70,7 @@ ExternalProject_Add (osi_submodule
 	CONFIGURE_COMMAND 	${CMAKE_COMMAND} -G ${OSI_CMAKE_GENERATOR}
 							-DCMAKE_BUILD_TYPE=Release 
 							-DCMAKE_INSTALL_PREFIX=<INSTALL_DIR> 
+							-DOSI_BUILD_DOCUMENTATION=OFF
 							-DPROTOBUF_INCLUDE_DIR=${CMAKE_CURRENT_BINARY_DIR}/ext/protobuf_download/include 
 							-DPROTOBUF_PROTOC_EXECUTABLE=${CMAKE_CURRENT_BINARY_DIR}/ext/protobuf_download/bin/${PROTOC_EXE} 
 							-DPROTOBUF_LIBRARY=${CMAKE_CURRENT_BINARY_DIR}/ext/protobuf_download/lib/libprotobuf.a
