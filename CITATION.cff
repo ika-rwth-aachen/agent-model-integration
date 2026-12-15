@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "We hope that our agent model integration can help your research. If this is the case, please cite it using the following metadata."
 
-title: "CARLOS"
+title: "Agent Model Integration"
 type: software
 repository-code: "https://github.com/ika-rwth-aachen/agent-model-integration"
 date-released: 2024-05-01
@@ -18,9 +18,15 @@ authors:
 preferred-citation:
   title: "Integration of an Agent Model into an Open Simulation Architecture for Scenario-Based Testing of Automated Vehicles"
   type: article
-  year: 2025
-  # doi:
-  url: "https://github.com/ika-rwth-aachen/agent-model-integration"
+  journal: "at - Automatisierungstechnik"
+  volume: 74
+  issue: 5
+  start: 398
+  end: 412
+  year: 2026
+  month: 5
+  doi: 10.1515/auto-2025-0066
+  url: "https://doi.org/10.1515/auto-2025-0066"
   authors:
     - given-names: Christian
       family-names: Geller

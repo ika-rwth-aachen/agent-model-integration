@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/github/stars/ika-rwth-aachen/agent-model-integration?style=social"/>
 </p>
 
-This repository contains the modular integration of our closed-loop agent model within an open simulation architecture presented in our [article](TODO). We provide a straight-forward simulation integration approach based on standards such as FMI and the Open Simulation Interface (OSI) enabling the [agent model](https://github.com/ika-rwth-aachen/SimDriver) to be integrated within different simulation tools. The model itself is a responsive, closed loop and human-like agent that reacts on other traffic participants and is able to perform basic maneuvers. Find a brief description of the simulation architecture but also the agent model itself in the sections below.
+This repository contains the modular integration of our closed-loop agent model within an open simulation architecture presented in our [article](https://doi.org/10.1515/auto-2025-0066). We provide a straight-forward simulation integration approach based on standards such as FMI and the Open Simulation Interface (OSI) enabling the [agent model](https://github.com/ika-rwth-aachen/SimDriver) to be integrated within different simulation tools. The model itself is a responsive, closed loop and human-like agent that reacts on other traffic participants and is able to perform basic maneuvers. Find a brief description of the simulation architecture but also the agent model itself in the sections below.
 
 https://github.com/ika-rwth-aachen/agent-model-integration/assets/88664444/e2668a36-0715-4c80-9e65-9d8a1419044f
 
@@ -45,7 +45,7 @@ https://github.com/ika-rwth-aachen/agent-model-integration/assets/88664444/e2668
 ## Publication
 
 > **Integration of an Agent Model into an Open Simulation Architecture for Scenario-Based Testing of Automated Vehicles**  
-> > *([arXiv](TODO), [ResearchGate](TODO))*  
+> > *([arXiv](https://arxiv.org/abs/2605.13539), [at – Automatisierungstechnik](https://doi.org/10.1515/auto-2025-0066))*  
 >
 > [Christian Geller](https://www.ika.rwth-aachen.de/de/institut/team/fahrzeugintelligenz-automatisiertes-fahren/geller.html), [Daniel Becker](https://www.linkedin.com/in/danielbac/), [Jobst Beckmann](https://www.ika.rwth-aachen.de/en/institute/team/vehicle-intelligence-automated-driving/beckmann.html), [Lutz Eckstein](https://www.ika.rwth-aachen.de/en/institute/team/univ-prof-dr-ing-lutz-eckstein.html)
 > [Institute for Automotive Engineering (ika), RWTH Aachen University](https://www.ika.rwth-aachen.de/en/)
@@ -279,8 +279,13 @@ We hope that our agent model integration can help your research. If this is the 
 @article{AgentModelIntegration25,
 author = {Geller, Christian and Becker, Daniel and Beckmann, Jobst and Eckstein, Lutz},
 title = {{Integration of an Agent Model into an Open Simulation Architecture for Scenario-Based Testing of Automated Vehicles}},
-url = {https://github.com/ika-rwth-aachen/agent-model-integration},
-year = {2025}
+journal = {at - Automatisierungstechnik},
+volume = {74},
+number = {5},
+pages = {398--412},
+year = {2026},
+doi = {10.1515/auto-2025-0066},
+url = {https://doi.org/10.1515/auto-2025-0066}
 }
 ```
 
