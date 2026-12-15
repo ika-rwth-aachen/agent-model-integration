@@ -4,7 +4,7 @@
 #include "osi_sensorview.pb.h"
 #include "osi_trafficcommand.pb.h"
 #include "osi_trafficupdate.pb.h"
-#include "sl45_dynamicsrequest.pb.h"
+#include "osi_motionrequest.pb.h"
 
 
 std::string getFileBuffer(char* fName)
@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
     osi3::TrafficCommand tc;
     osi3::TrafficUpdate up;
     up.add_update(); // make sure field can be accessed
-    setlevel4to5::DynamicsRequest dr;
+    osi3::MotionRequest dr;
     IkaAgent test_agent;
     
     // Get complete buffers for sensor view and traffic command

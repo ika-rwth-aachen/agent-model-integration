@@ -1,0 +1,5 @@
+/* Symbols exported by the FMU binary: the FMI 2.0 interface only */
+{
+  global: fmi2*;
+  local: *;
+};

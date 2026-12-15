@@ -32,7 +32,7 @@ class IkaAgent : public AgentModel {
   int step(double time, double step_size, osi3::SensorView &sensor_view,
            osi3::TrafficCommand &traffic_command,
            osi3::TrafficUpdate &traffic_update,
-           setlevel4to5::DynamicsRequest &dynamic_request);
+           osi3::MotionRequest &motion_request);
 
   // external variables
   double v_init_;
@@ -55,10 +55,16 @@ class IkaAgent : public AgentModel {
   agent_model::State *driver_state_;
   VehicleModel::State *vehicle_state_;
 
+  // vector from the bounding box center to the middle of the rear axle in
+  // vehicle coordinates (zero if not provided by the simulator)
+  osi3::Vector3d bbcenter_to_rear_;
+
   // controllers
   PrimaryController steering_controller_;
   PrimaryController pedal_controller_;
 
   void init(osi3::BaseMoving &host);
   int buildTrafficUpdate(osi3::TrafficUpdate &traffic_update);
+  int buildMotionRequest(double time, double step_size,
+                         osi3::MotionRequest &motion_request);
 };

@@ -2,6 +2,7 @@
  * Author: Daniel Becker
  * Based on: PMSF FMU Framework for FMI 2.0 Co-Simulation FMUs
  *
+ * (C) 2016 -- 2018 PMSF IT Consulting Pierre R. Mai
  * (C) 2019 Institute for Automotive Engineering, RWTH Aachen Univ.
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -191,20 +192,20 @@ void COSMPTrafficAgent::set_fmi_traffic_update_out(
   swap(currentOutputBuffer, lastOutputBuffer);
 }
 
-void COSMPTrafficAgent::set_fmi_dynamics_request_out(
-  const setlevel4to5::DynamicsRequest& data) {
-  data.SerializeToString(&currentDynamicsRequestBuffer);
+void COSMPTrafficAgent::set_fmi_motion_request_out(
+  const osi3::MotionRequest& data) {
+  data.SerializeToString(&currentMotionRequestBuffer);
   encode_pointer_to_integer(
-    currentDynamicsRequestBuffer.data(),
-    integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASEHI_IDX],
-    integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASELO_IDX]);
-  integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_SIZE_IDX] =
-    (fmi2Integer)currentDynamicsRequestBuffer.length();
+    currentMotionRequestBuffer.data(),
+    integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASEHI_IDX],
+    integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASELO_IDX]);
+  integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_SIZE_IDX] =
+    (fmi2Integer)currentMotionRequestBuffer.length();
   normal_log("OSMP", "Providing %08X %08X, writing from %p ...",
-             integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASEHI_IDX],
-             integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASELO_IDX],
-             currentDynamicsRequestBuffer.data());
-  swap(currentDynamicsRequestBuffer, lastDynamicsRequestBuffer);
+             integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASEHI_IDX],
+             integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASELO_IDX],
+             currentMotionRequestBuffer.data());
+  swap(currentMotionRequestBuffer, lastMotionRequestBuffer);
 }
 
 void COSMPTrafficAgent::reset_fmi_traffic_update_out() {
@@ -213,10 +214,10 @@ void COSMPTrafficAgent::reset_fmi_traffic_update_out() {
   integer_vars[FMI_INTEGER_TRAFFICUPDATE_OUT_BASELO_IDX] = 0;
 }
 
-void COSMPTrafficAgent::reset_fmi_dynamics_request_out() {
-  integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_SIZE_IDX] = 0;
-  integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASEHI_IDX] = 0;
-  integer_vars[FMI_INTEGER_DYNAMICSREQUEST_OUT_BASELO_IDX] = 0;
+void COSMPTrafficAgent::reset_fmi_motion_request_out() {
+  integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_SIZE_IDX] = 0;
+  integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASEHI_IDX] = 0;
+  integer_vars[FMI_INTEGER_MOTIONREQUEST_OUT_BASELO_IDX] = 0;
 }
 
 void COSMPTrafficAgent::refresh_fmi_sensor_view_config_request() {
@@ -359,7 +360,7 @@ fmi2Status COSMPTrafficAgent::doCalc(
   osi3::SensorView currentViewIn;
   osi3::TrafficCommand currentCommandIn;
   osi3::TrafficUpdate currentOut;
-  setlevel4to5::DynamicsRequest currentDynReq;
+  osi3::MotionRequest currentMotionRequest;
   double time = currentCommunicationPoint;
   normal_log("OSI", "Calculating Trajectory Agent at %f for %f (step size %f)",
              currentCommunicationPoint, time, communicationStepSize);
@@ -391,13 +392,13 @@ fmi2Status COSMPTrafficAgent::doCalc(
   currentOut.mutable_timestamp()->set_seconds((long long int)floor(time));
   currentOut.mutable_timestamp()->set_nanos(
     (int)((time - floor(time)) * 1000000000.0));
-  currentDynReq.Clear();
-  currentDynReq.mutable_version()->CopyFrom(
+  currentMotionRequest.Clear();
+  currentMotionRequest.mutable_version()->CopyFrom(
     osi3::InterfaceVersion::descriptor()->file()->options().GetExtension(
       osi3::current_interface_version));
   /* Adjust Timestamp */
-  currentDynReq.mutable_timestamp()->set_seconds((long long int)floor(time));
-  currentDynReq.mutable_timestamp()->set_nanos(
+  currentMotionRequest.mutable_timestamp()->set_seconds((long long int)floor(time));
+  currentMotionRequest.mutable_timestamp()->set_nanos(
     (int)((time - floor(time)) * 1000000000.0));
 
   /* Determine Our Vehicle ID and copy external state */
@@ -425,11 +426,11 @@ fmi2Status COSMPTrafficAgent::doCalc(
 
   /* Update state point */
   agentModel.step(time, communicationStepSize, currentViewIn, currentCommandIn,
-                  currentOut, currentDynReq);
+                  currentOut, currentMotionRequest);
 
   /* Serialize */
   set_fmi_traffic_update_out(currentOut);
-  set_fmi_dynamics_request_out(currentDynReq);
+  set_fmi_motion_request_out(currentMotionRequest);
   set_fmi_valid(true);
 
   return fmi2OK;

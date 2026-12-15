@@ -9,21 +9,29 @@
  */
 #include "Logger.h"
 
+#include <cstdlib>
+#include <system_error>
+
 void Logger::init(uint64_t ego_id, bool debug=false) {
   
   debug_ = debug;
 
   ego_id_ = ego_id;
-  path_debug_ = DEBUG_OUTDIR;
-  path_log_ = LOG_OUTDIR;
 
-  // create new directories if not exist
-  struct stat buffer;
-  if (debug_ && stat (path_debug_.c_str(), &buffer) != 0) {
-    fs::create_directories(path_debug_); 
-  }
-  if (stat (path_log_.c_str(), &buffer) != 0) {
-    fs::create_directories(path_log_); 
+  // Output directories default to the paths given at build time and can be
+  // overridden at runtime, since the build path usually does not exist (or is
+  // not writable) on the machine running the FMU
+  const char *env_debug = std::getenv("IKA_AGENT_DEBUG_DIR");
+  const char *env_log = std::getenv("IKA_AGENT_LOG_DIR");
+  path_debug_ = env_debug ? env_debug : DEBUG_OUTDIR;
+  path_log_ = env_log ? env_log : LOG_OUTDIR;
+
+  // create new directories if not exist; failing to do so must not abort the
+  // simulation, it only disables the corresponding file output
+  std::error_code ec;
+  bool log_to_file = fs::is_directory(path_log_, ec) || fs::create_directories(path_log_, ec);
+  if (debug_ && !(fs::is_directory(path_debug_, ec) || fs::create_directories(path_debug_, ec))) {
+    debug_ = false;
   }
 
   // get time string
@@ -46,9 +54,15 @@ void Logger::init(uint64_t ego_id, bool debug=false) {
   sinks.push_back(console_sink);
 
   // create sink to write to file
-  auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_st>(path_log_ + "/log_" + debug_string + ".txt", true);
-  file_sink->set_pattern("[%^%l%$] %v [%s #%# Function: %!] [Time: %H:%M:%S::%e]");
-  sinks.push_back(file_sink);
+  if (log_to_file) {
+    try {
+      auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_st>(path_log_ + "/log_" + debug_string + ".txt", true);
+      file_sink->set_pattern("[%^%l%$] %v [%s #%# Function: %!] [Time: %H:%M:%S::%e]");
+      sinks.push_back(file_sink);
+    } catch (const spdlog::spdlog_ex &) {
+      log_to_file = false;
+    }
+  }
 
   // set configuration as default logger
   std::shared_ptr<spdlog::logger> spd_logger = std::make_shared<spdlog::logger>("logger", begin(sinks), end(sinks));
@@ -56,7 +70,11 @@ void Logger::init(uint64_t ego_id, bool debug=false) {
 
   spdlog::set_default_logger(spd_logger);
 
-  SPDLOG_INFO("Logger is enabled for id {} and files are stored in: {}", ego_id_, path_log_);
+  if (log_to_file) {
+    SPDLOG_INFO("Logger is enabled for id {} and files are stored in: {}", ego_id_, path_log_);
+  } else {
+    SPDLOG_WARN("Logger for id {} cannot write to {} (set IKA_AGENT_LOG_DIR); logging to console only", ego_id_, path_log_);
+  }
 
   if (debug_){
     SPDLOG_INFO("Logger is enabled for id {} and files are stored in: {}", ego_id_, path_debug_);

@@ -19,7 +19,7 @@
 #include "osi_sensorview.pb.h"
 #include "osi_trafficcommand.pb.h"
 #include "osi_trafficupdate.pb.h"
-#include "sl45_dynamicsrequest.pb.h"
+#include "osi_motionrequest.pb.h"
 
 #include <nlohmann/json.hpp>
 
