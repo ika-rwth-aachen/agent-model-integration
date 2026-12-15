@@ -2,6 +2,7 @@
  * Author: Daniel Becker
  * Based on: PMSF FMU Framework for FMI 2.0 Co-Simulation FMUs
  *
+ * (C) 2016 -- 2018 PMSF IT Consulting Pierre R. Mai
  * (C) 2019 Institute for Automotive Engineering, RWTH Aachen Univ.
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
