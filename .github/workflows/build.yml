@@ -8,6 +8,8 @@ jobs:
     # The released FMU depends on the glibc of the build system. Do not use a
     # newer base image, FMUs built there do not load on Ubuntu 22.04.
     container: ubuntu:22.04
+    permissions:
+      contents: write # create the release
     steps:
       - name: Install build tools
         env:
@@ -24,6 +26,9 @@ jobs:
 
       - name: Configure and Build Project
         uses: threeal/cmake-action@main
+        with:
+          # Without a build type, CMakeLists.txt selects Debug in a git checkout
+          options: CMAKE_BUILD_TYPE=Release
 
       - name: Release build FMU
         if: startsWith(github.ref, 'refs/tags/v')
