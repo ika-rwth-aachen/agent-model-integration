@@ -55,6 +55,10 @@ class IkaAgent : public AgentModel {
   agent_model::State *driver_state_;
   VehicleModel::State *vehicle_state_;
 
+  // vector from the bounding box center to the middle of the rear axle in
+  // vehicle coordinates (zero if not provided by the simulator)
+  osi3::Vector3d bbcenter_to_rear_;
+
   // controllers
   PrimaryController steering_controller_;
   PrimaryController pedal_controller_;

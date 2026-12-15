@@ -181,6 +181,8 @@ sensor_view
     moving_object
       base --> all except base_polygon
       id
+      vehicle_attributes
+        bbcenter_to_rear --> optional, only used for the position of the MotionRequest
       assigned_lane_id --> Is deprecated in osi. Will be changed to classification soon
       vehicle_classification --> maybe fill that as well. The deprecated signal above will be changed
     lane
@@ -247,7 +249,7 @@ osi3
     motion_request_type = MOTION_REQUEST_TYPE_DESIRED_STATE
     desired_state
       timestamp                        # end of the current step (t + dt)
-      position (x,y)                   # state of the internal vehicle model
+      position (x,y)                   # middle of the rear axle (internal vehicle model)
       orientation (yaw)
       velocity (x,y)
       acceleration (x,y)               # *desired* acceleration of the behavior model
@@ -256,6 +258,10 @@ osi3
 The desired acceleration combines the longitudinal acceleration target `a` and the curvature target `kappa` of the
 behavior model (lateral acceleration `v^2 * kappa`) in global coordinates. Both targets can be recovered with
 `a = acc_x * cos(yaw) + acc_y * sin(yaw)` and, for `v > 0`, `kappa = (-acc_x * sin(yaw) + acc_y * cos(yaw)) / v^2`.
+
+The position refers to the middle of the rear axle, as required by OSI. It is calculated from `bbcenter_to_rear` in the
+`vehicle_attributes` of the host vehicle's `moving_object`. If this field is not set, the position refers to the center of
+the bounding box and a warning is logged.
 
 > **Note:** Earlier versions provided the two targets as `sl::DynamicsRequest` (`OSMPDynamicsRequestOut`) from the
 > SET Level OSI extension. It has been replaced by the standardized `osi3::MotionRequest` (OSI >= 3.6).

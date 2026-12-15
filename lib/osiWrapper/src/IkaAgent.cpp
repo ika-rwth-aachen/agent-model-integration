@@ -139,7 +139,17 @@ int IkaAgent::step(double time, double step_size, osi3::SensorView &sensor_view,
 
     logger.init(id, fmu_debug_);
     converter_.check(sensor_view, traffic_command);
-    
+
+    // the traffic update holds a copy of the host vehicle's ground truth object
+    if (traffic_update.update_size() > 0 &&
+        traffic_update.update(0).vehicle_attributes().has_bbcenter_to_rear()) {
+      bbcenter_to_rear_ =
+        traffic_update.update(0).vehicle_attributes().bbcenter_to_rear();
+    } else {
+      SPDLOG_WARN("bbcenter_to_rear of host vehicle {} is not set; position of "
+                  "MotionRequest refers to the bounding box center", id);
+    }
+
     firstStep = true;
     initialized_ = true;
   }
@@ -219,8 +229,14 @@ int IkaAgent::buildMotionRequest(double time, double step_size,
   state->mutable_timestamp()->set_nanos(
     (uint32_t)((t - std::floor(t)) * 1000000000.0));
 
-  state->mutable_position()->set_x(vehicle_state_->position.x);
-  state->mutable_position()->set_y(vehicle_state_->position.y);
+  // MotionRequest refers to the middle of the rear axle, the vehicle model to the
+  // center of the bounding box
+  state->mutable_position()->set_x(vehicle_state_->position.x +
+                                   bbcenter_to_rear_.x() * c -
+                                   bbcenter_to_rear_.y() * s);
+  state->mutable_position()->set_y(vehicle_state_->position.y +
+                                   bbcenter_to_rear_.x() * s +
+                                   bbcenter_to_rear_.y() * c);
   state->mutable_orientation()->set_yaw(psi);
   state->mutable_velocity()->set_x(v * c);
   state->mutable_velocity()->set_y(v * s);

@@ -82,10 +82,15 @@ if(WIN32)
 		)	
 elseif(UNIX)
 	# Link the C++ runtime statically so that the FMU only depends on the
-	# system's glibc and runs on systems with an older libstdc++
+	# system's glibc and runs on systems with an older libstdc++. Only the FMI
+	# functions are exported, otherwise symbols would be resolved against (and
+	# mixed with) the libstdc++ or protobuf already loaded by the simulator
+	set(FMU_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/src/fmu_exports.map")
 	target_link_libraries(${PROJECT_NAME}
 		PUBLIC osi_wrapper -static-libgcc -static-libstdc++
+		PRIVATE "-Wl,--version-script=${FMU_EXPORTS}"
 		)
+	set_target_properties(${PROJECT_NAME} PROPERTIES LINK_DEPENDS "${FMU_EXPORTS}")
 endif()
 
 # Compile definitions
