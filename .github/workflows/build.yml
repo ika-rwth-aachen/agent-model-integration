@@ -5,7 +5,18 @@ jobs:
   build-project:
     name: Build Project
     runs-on: ubuntu-latest
+    # The released FMU depends on the glibc of the build system. Do not use a
+    # newer base image, FMUs built there do not load on Ubuntu 22.04.
+    container: ubuntu:22.04
     steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git cmake g++ make
+          git config --global --add safe.directory '*'
+
       - name: Checkout
         uses: actions/checkout@v4.1.2        
         with:

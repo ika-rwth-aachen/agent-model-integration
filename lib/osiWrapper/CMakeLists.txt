@@ -39,6 +39,8 @@ endif()
 
 # Download protobuf and install with position independent code 
 # (pic) so that other Osi and ikaDriver can link against
+# protobuf v3.11.4 only requires CMake 3.1.3, which CMake >= 4 rejects without
+# CMAKE_POLICY_VERSION_MINIMUM
 ExternalProject_Add (protobuf_download
 	PREFIX            	protobuf_download
 	GIT_REPOSITORY    	https://github.com/protocolbuffers/protobuf.git
@@ -55,6 +57,7 @@ ExternalProject_Add (protobuf_download
 							-DCMAKE_CXX_FLAGS="-fPIC" 
 							-Dprotobuf_MSVC_STATIC_RUNTIME=OFF 
 							-Dprotobuf_BUILD_TESTS=OFF 
+							-DCMAKE_POLICY_VERSION_MINIMUM=3.5
 							../protobuf_download/cmake)
 
 # Download Osi and compile such that it links against the pic-build protobuf
